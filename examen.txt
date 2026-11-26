@@ -1,0 +1,35 @@
+Que hubiese hecho si me hubiese pasado la migracion de la nueva entidad:
+
+La idea era en la pagina compras agregar un modal junto a cada proveedor donde al abrirlo permita 
+ingresar el adelanto al proveedor. Con el input del adelanto haria la siguiente secuencia de llamadas:
+
+FRONT                                   BACK
+onSubmit -> useMutation -> service -> | controller -> service -> model
+
+En las mutaciones irian las keys para guardar en la cache del front y poder refrescar automaticamente
+Desde la mutacion se llama al service que con axios realiza las llamadas al back mediante la URL
+Hubiese puesto como parte de la ruta el id del proyecto y del supplier, con el adelanto como payload 
+en el body
+Una vez recibido en el endpoint es lo que esta en los archivos, llamar al service para que cree el adelanto
+con los campos detallados en el modelo, insertarlo y comitear. Ahi quedaria registrado el adelanto al proveedor
+con FK del proyecto, proveedor, y firma que realizo el adelanto.
+
+Para poder mostrarlo en el front, hubiese agregado una nueva funcion en el repository para poder sumar todos
+los adelantos de un estudio hacia un proveedor y devolverlo al momento de calcular el total a pagar por la 
+compra, restandolo y quedando asi el total
+
+Archivos donde deberia haber hecho estas modificaciones:
+ 
+IDA -> 
+ProjectPurchasingPage.tsx: contenedor de toda la pagina
+ProjectPurchasingTable.tsx: donde iria el modal de aldeanto
+ProjectPurchasingAdelanto.tsx: nuevo modal donde se llamaria a la mutacion nueva, ej: usePurchasingAdelanto
+usePurchasing: donde agregaria la mutacion
+purchasingService: donde agregaria la llamada al back para la ruta 
+    "/firms/{firm_id}/projects/{project_id}/purchasing/{supplier_id}"
+Luego en el back los archivos creados para guardar.
+
+
+Recarga pagina de PurchasingPage, se vuelve a llamar la mutacion de useProjectPurchasing,
+se recargan los datos debido a que las keys estan vencidas por el cambio en los datos y se deben
+volver a buscar. Al cargar se veria reflejado en el total
