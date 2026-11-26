@@ -124,6 +124,7 @@ class PurchaseOrderOut(PurchaseOrderSummary):
     # freight. Compared against estimated_total only once the order is complete,
     # which the screen is what decides.
     actual_total: Decimal
+    anticipo: Decimal
 
 
 class GenerateItem(BaseModel):

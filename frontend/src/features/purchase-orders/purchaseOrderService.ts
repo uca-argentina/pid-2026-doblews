@@ -115,6 +115,8 @@ export async function changeLineSupplier(
   return data;
 }
 
+
+
 /** Takes a line out of a draft. A POST and not a DELETE: nothing is erased. */
 export async function deactivateLine(
   firmId: number,
@@ -154,6 +156,19 @@ export async function cancelOrder(
 ): Promise<PurchaseOrderOut> {
   const { data } = await api.post<PurchaseOrderOut>(
     `${firmOrdersUrl(firmId)}/${orderId}/cancel`,
+  );
+  return data;
+}
+
+export async function registerAnticipo(
+  firmId: number,
+  orderId: number,
+  payload: ReceiptIn,
+  monto: number,
+): Promise<PurchaseOrderOut> {
+  const { data } = await api.post<PurchaseOrderOut>(
+    `${firmOrdersUrl(firmId)}/${orderId}/anticipo`,
+    payload,{params:monto},
   );
   return data;
 }

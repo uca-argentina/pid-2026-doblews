@@ -34,7 +34,6 @@ export interface PurchaseOrderSummary {
   estimated_total: string;
   currency: string;
   created_at: string;
-  anticipo: Anticipo;
 }
 
 /** One line of an order, at the price it froze, and what has arrived of it. */
@@ -102,6 +101,7 @@ export interface PurchaseOrderOut extends PurchaseOrderSummary {
   history: OrderEvent[];
   /** Every live receipt's materials and freight. */
   actual_total: string;
+  anticipo: number;
 }
 
 /** One material of a delivery as the form sends it. actual_cost carries no

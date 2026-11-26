@@ -14,6 +14,7 @@ import {
   fetchProjectOrders,
   generateOrders,
   issueOrder,
+  registerAnticipo,
   registerReceipt,
   updateLine,
 } from "./purchaseOrderService";
@@ -153,6 +154,15 @@ export function useCancelOrder(firmId: number) {
   const refresh = useRefresh(firmId);
   return useMutation({
     mutationFn: (orderId: number) => cancelOrder(firmId, orderId),
+    onSuccess: refresh,
+  });
+}
+
+export function useRegisterAnticipo(firmId: number, orderId: number,monto:number) {
+  const refresh = useRefresh(firmId);
+  return useMutation({
+    mutationFn: (payload: ReceiptIn) =>
+      registerAnticipo(firmId, orderId, payload,monto),
     onSuccess: refresh,
   });
 }

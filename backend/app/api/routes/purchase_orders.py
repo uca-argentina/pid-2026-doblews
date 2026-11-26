@@ -229,7 +229,7 @@ def _cancellable_receipt_id(order, receipts: list[ReceiptEntry]) -> int | None:
     return max(entry.receipt.id for entry in receipts)
 
 
-def _order_out(db: DbSession, firm_id: int, order_id: int) -> PurchaseOrderOut:
+def _order_out(db: DbSession, firm_id: int, order_id: int,monto:Decimal) -> PurchaseOrderOut:
     """An order with its lines, deliveries and history, as the screen will show it."""
     entry = PurchaseOrderRepository(db, firm_id=firm_id).entry(order_id)
     if entry is None:
@@ -248,6 +248,7 @@ def _order_out(db: DbSession, firm_id: int, order_id: int) -> PurchaseOrderOut:
         ],
         history=_history(db, firm_id, entry.order, receipts),
         actual_total=sum((_receipt_total(receipt) for receipt in receipts), start=Decimal("0.00")),
+        anticipo= monto,
     )
 
 
@@ -516,6 +517,42 @@ def register_receipt(
         )
     db.commit()
     return _order_out(db, membership.firm_id, order_id)
+
+@router.post(
+    f"{FIRM_PREFIX}/{{order_id}}/anticipo",
+    response_model=PurchaseOrderOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(MANAGE)],
+)
+def register_anticipo(
+    order_id: int,
+    payload: ReceiptIn,
+    monto: Decimal,
+    account: CurrentAccount,
+    db: DbSession,
+    membership: CurrentMembership,
+    
+) -> PurchaseOrderOut:
+    with _order_rules():
+        purchase_orders.register_receipt(
+            db,
+            membership.firm_id,
+            order_id,
+            received_on=payload.received_on,
+            note=payload.note,
+            shipping_cost=payload.shipping_cost,
+            lines=[
+                purchase_orders.ReceiptLineIn(
+                    line_id=item.line_id,
+                    quantity=item.quantity,
+                    actual_cost=item.actual_cost,
+                )
+                for item in payload.lines
+            ],
+            created_by=account.id,
+        )
+    db.commit()
+    return _order_out(db, membership.firm_id, order_id,monto)
 
 
 @router.post(

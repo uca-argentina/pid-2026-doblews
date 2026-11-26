@@ -6,6 +6,7 @@ import {
   Center,
   Group,
   Loader,
+  NumberInput,
   Stack,
   Text,
 } from "@mantine/core";
@@ -44,6 +45,7 @@ import type {
 import {
   useDeactivateLine,
   useOrder,
+  useRegisterAnticipo,
 } from "../features/purchase-orders/usePurchaseOrders";
 import { apiErrorMessage } from "../lib/apiError";
 import { formatMoney } from "../lib/format";
@@ -84,6 +86,9 @@ export function PurchaseOrderPage() {
   const [receiptOpened, receiptModal] = useDisclosure(false);
   const [dropTarget, setDropTarget] = useState<ReceiptOut | null>(null);
 
+  const [monto,setMonto] = useState<number | string>("")
+  const registerAnticipo = useRegisterAnticipo(firm.id, orderId,Number(monto));
+  
   if (isLoading) {
     return (
       <Center>
@@ -287,6 +292,8 @@ export function PurchaseOrderPage() {
           />
         </>
       )}
+          <Text> Registrar anticipo </Text>
+          <NumberInput label="monto anticipo" value={monto} onChange={setMonto}/>
     </Stack>
   );
 }
