@@ -26,6 +26,7 @@ from app.models.purchase_order import (
 from app.models.role import Permission, Role, RolePermission
 from app.models.supplier import Supplier, SupplierPrice
 from app.models.unit_of_measure import UnitOfMeasure
+from app.models.prepayment import PrePayment
 
 # Listed so the imports above read as the deliberate registry they are, rather
 # than as unused imports waiting for someone to tidy them away.
@@ -56,4 +57,5 @@ __all__ = [
     "Supplier",
     "SupplierPrice",
     "UnitOfMeasure",
+    "PrePayment",
 ]

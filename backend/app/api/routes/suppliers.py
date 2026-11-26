@@ -34,6 +34,7 @@ from app.schemas.supplier import (
     SupplierPriceUpdate,
     SupplierUpdate,
 )
+from app.schemas.pre_payment import (PrePaymentIn, PrePaymentOut)
 from app.services import suppliers
 
 router = APIRouter(prefix="/firms/{firm_id}/suppliers", tags=["suppliers"])
@@ -260,3 +261,39 @@ def _price_row(
     """The row a write just produced, in the shape the list uses."""
     entry = SupplierPriceRepository(db, firm_id=membership.firm_id).entry(supplier_id, price_id)
     return _price_out(entry)
+
+
+
+@router.post(
+    "/pre-payment",
+    response_model=PrePaymentOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(MANAGE)],
+)
+def create_pre_payment(
+    payload: PrePaymentIn,
+    db: DbSession, 
+    membership: CurrentMembership,
+    project_id: int | None = None,
+    supplier_id: int | None = None,
+) -> PrePaymentOut:
+    """Add a supplier. firm_id comes from the membership, never the body."""
+    pre_payment = suppliers.create_prepayment(db, membership.firm_id, project_id=project_id, supplier_id=supplier_id, **payload.model_dump())
+    db.commit()
+    return PrePaymentOut(quantity = pre_payment.quantity, date=pre_payment.date, target_number=pre_payment.target_number) #PrePaymentOut
+
+
+
+@router.get(
+    "/pending",
+    response_model=PendingSalary,
+    dependencies=[Depends(VIEW)],
+)
+def list_prices(
+    supplier_id: int, db: DbSession, membership: CurrentMembership
+) -> PendingSalary:
+    """One supplier's list, by material."""
+    with _supplier_rules():
+        supplier = suppliers.get_supplier(db, membership.firm_id, supplier_id)
+    entries = SupplierPriceRepository(db, firm_id=membership.firm_id).entries(supplier.id)
+    return PendingSalary

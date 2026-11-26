@@ -17,8 +17,9 @@ from typing import Any
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-
-from app.models import Resource, Supplier, SupplierPrice
+from decimal import Decimal
+from datetime import datetime
+from app.models import Resource, Supplier, SupplierPrice, PrePayment
 from app.repositories.supplier import SupplierPriceRepository, SupplierRepository
 
 SUPPLIER_NAME_TAKEN = "El estudio ya tiene un proveedor activo con ese nombre"
@@ -72,6 +73,26 @@ def get_supplier(db: Session, firm_id: int, supplier_id: int) -> Supplier:
         raise SupplierNotFoundError
     return supplier
 
+def create_prepayment(
+    db: Session,
+    firm_id: int,
+    project_id: int,
+    supplier_id: int,
+    quantity: Decimal,
+    date: datetime,
+    target_number: int) -> PrePayment:
+
+    pre_payment = PrePayment(
+        quantity = quantity,
+        date = date,
+        firm_id=firm_id,
+        project_id=project_id,
+        supplier_id=supplier_id,
+        target_number=target_number,
+    )
+    db.add(pre_payment)
+    db.flush()
+    return pre_payment
 
 def create_supplier(
     db: Session,
