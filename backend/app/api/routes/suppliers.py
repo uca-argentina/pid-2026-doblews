@@ -22,6 +22,7 @@ from app.repositories.supplier import (
     SupplierPriceRepository,
     SupplierRepository,
 )
+from app.repositories.purchase_order import PurchaseOrderRepository
 from app.schemas.catalog import UnitRef
 from app.schemas.loyalty import level_of
 from app.schemas.supplier import (
@@ -34,7 +35,7 @@ from app.schemas.supplier import (
     SupplierPriceUpdate,
     SupplierUpdate,
 )
-from app.schemas.pre_payment import (PrePaymentIn, PrePaymentOut)
+from app.schemas.pre_payment import (PrePaymentIn, PrePaymentOut, PendingSalary)
 from app.services import suppliers
 
 router = APIRouter(prefix="/firms/{firm_id}/suppliers", tags=["suppliers"])
@@ -289,11 +290,17 @@ def create_pre_payment(
     response_model=PendingSalary,
     dependencies=[Depends(VIEW)],
 )
-def list_prices(
-    supplier_id: int, db: DbSession, membership: CurrentMembership
+def get_pending(
+    db: DbSession, 
+    membership: CurrentMembership,
+    project_id: int | None = None,
+    supplier_id: int | None = None,
 ) -> PendingSalary:
     """One supplier's list, by material."""
-    with _supplier_rules():
-        supplier = suppliers.get_supplier(db, membership.firm_id, supplier_id)
-    entries = SupplierPriceRepository(db, firm_id=membership.firm_id).entries(supplier.id)
-    return PendingSalary
+    valid_order_status = ("issued", "partially_received", "received")
+    entries = PurchaseOrderRepository(db, firm_id=membership.firm_id).for_project(
+            project_id, order_status
+        )
+    return PendingSalary()
+#Este es el endpoint que va a obtener todas las ordenes de compra de un mismo proyecto y estudio y de ahi se hace
+#la diferencia para obtener cuanto es el total y con eso creamos pendingSalary
