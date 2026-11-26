@@ -61,7 +61,6 @@ class Supplier(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-
 class SupplierPrice(Base):
     """One row of a supplier's price list: this supplier sells this material at this price.
 
@@ -120,7 +119,15 @@ class SupplierPrice(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-
+class SupplierAdelanto(Base):
+    __tablename__ = "supplier_adelanto"
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    supplier_id: Mapped[int] = mapped_column(BigInteger)
+    firm_id: Mapped[int] = mapped_column(BigInteger)
+    project_id: Mapped[int] = mapped_column(BigInteger)
+    importe: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    nro_comprobante: Mapped[int] = mapped_column(BigInteger)
 # Declared after the classes for the same reason as the catalogue's: the
 # functional expression needs the column object, which __table_args__ is
 # evaluated too early to have.

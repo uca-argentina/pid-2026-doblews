@@ -27,6 +27,7 @@ from app.repositories.project_recipe import ProjectRecipeRepository
 from app.repositories.supplier import OfferEntry, SupplierPriceRepository, SupplierRepository
 from app.services.catalog import UnitLabel
 from app.services.suppliers import priceable_material
+from app.models.supplier import SupplierAdelanto
 
 # The take-off fixes the currency to ARS (HU-5), and a supplier's row defaults to
 # it. The column exists on both for the day a second one arrives.
@@ -167,3 +168,27 @@ def project_purchasing(
 def firm_has_suppliers(db: Session, *, firm_id: int) -> bool:
     """Whether there is anything to compare at all: the screens' empty state."""
     return SupplierRepository(db, firm_id=firm_id).any()
+
+
+def create_adelanto(
+    db: Session,
+    firm_id: int,
+    project_id: int,
+    supplier_id: int,
+    importe: Decimal,
+    fecha: datetime,
+    nro_compronante: int
+):
+
+
+    supplierAdelanto = SupplierAdelanto(
+        """supplier_id=supplier_id,
+        firm_id=firm_id,
+        project_id=project_id,
+        importe=importe,
+        fecha=fecha,
+        nro_comprobante=nro_compronante,"""
+    )
+    db.add(supplierAdelanto)
+    db.flush()
+    return supplierAdelanto

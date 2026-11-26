@@ -69,3 +69,11 @@ class ProjectPurchasingOut(BaseModel):
     items: list[ProjectPurchasingItem]
     currency: str
     has_suppliers: bool
+
+class SupplierAdelanto(BaseModel):
+    supplier_id: int
+    firm_id: int
+    project_id: int
+    importe: Decimal
+    fecha: datetime
+    nro_comprobante: int

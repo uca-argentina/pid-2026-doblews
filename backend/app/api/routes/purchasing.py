@@ -32,6 +32,7 @@ from app.schemas.purchasing import (
     ProjectPurchasingOut,
 )
 from app.services import purchase_orders, purchasing, suppliers
+from app.models.supplier import SupplierAdelanto
 
 router = APIRouter(tags=["purchasing"])
 
@@ -138,3 +139,13 @@ def read_project_purchasing(
         currency=purchasing.CURRENCY,
         has_suppliers=purchasing.firm_has_suppliers(db, firm_id=membership.firm_id),
     )
+
+@router.post(
+    "/firms/{firm_id}/projects/{project_id}/purchasing/{supplier_id}",
+    status_code=status.HTTP_201_CREATED,
+)
+def adelantar_supplier(
+    payload: SupplierAdelanto, db: DbSession, membership: CurrentMembership
+):  
+    purchasing.create_adelanto(db, membership.firm_id, **payload.model_dump())
+    db.commit()
