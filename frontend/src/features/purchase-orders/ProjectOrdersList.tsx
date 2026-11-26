@@ -1,6 +1,7 @@
 import { Alert, Loader, Stack, Text, Title } from "@mantine/core";
 import { OrdersList } from "./OrdersList";
 import { useProjectOrders } from "./usePurchaseOrders";
+import { useState } from "react";
 
 interface ProjectOrdersListProps {
   firmId: number;
@@ -14,11 +15,15 @@ export function ProjectOrdersList({
   firmId,
   projectId,
 }: ProjectOrdersListProps) {
+  const [importe,setImporte] = useState<number | string >("")
+  const [fecha,setFecha] = useState<string>("")
+  const [numeroComprobante,setNumeroComprobante] = useState<number | string>("")
+
   const {
     data: orders,
     isLoading,
     isError,
-  } = useProjectOrders(firmId, projectId);
+  } = useProjectOrders(firmId, projectId,undefined,{importeP: Number(importe) ?? undefined,fechaP: fecha ?? undefined, numeroComprobanteP: Number(numeroComprobante) ?? undefined });
 
   return (
     <Stack gap="sm">

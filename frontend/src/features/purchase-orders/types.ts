@@ -14,6 +14,13 @@ export interface NamedRef {
 export type OrderStatus =
   "draft" | "issued" | "partially_received" | "received" | "cancelled";
 
+export interface Anticipo{
+    importe: number;
+    fecha: string; 
+    numeroComprobante: number;
+}
+
+
 /** One order of a listing. */
 export interface PurchaseOrderSummary {
   id: number;
@@ -27,6 +34,7 @@ export interface PurchaseOrderSummary {
   estimated_total: string;
   currency: string;
   created_at: string;
+  anticipo: Anticipo;
 }
 
 /** One line of an order, at the price it froze, and what has arrived of it. */

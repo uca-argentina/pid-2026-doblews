@@ -14,6 +14,7 @@ by owner and architect. The client holds neither: an order is the firm's costs.
 from collections.abc import Iterator
 from contextlib import contextmanager
 from decimal import Decimal
+from sqlite3 import Date
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -37,6 +38,7 @@ from app.repositories.purchase_order import (
 )
 from app.schemas.catalog import UnitRef
 from app.schemas.purchase_order import (
+    Anticipo,
     GenerateOrdersIn,
     GenerateOrdersOut,
     NamedRef,
@@ -112,7 +114,13 @@ def _line_out(entry: OrderLineEntry, received: ReceivedTotals | None) -> Purchas
     )
 
 
-def _summary(entry: OrderEntry, lines: list[OrderLineEntry]) -> PurchaseOrderSummary:
+def _summary(
+        entry: OrderEntry, 
+        lines: list[OrderLineEntry],
+        importeP: Decimal | None = None,
+        fechaP: Date | None = None,
+        numeroComprobanteP:Decimal | None = None
+        ) -> PurchaseOrderSummary:
     order = entry.order
     return PurchaseOrderSummary(
         id=order.id,
@@ -124,16 +132,26 @@ def _summary(entry: OrderEntry, lines: list[OrderLineEntry]) -> PurchaseOrderSum
         estimated_total=purchase_orders.order_total(line.line for line in lines),
         currency=CURRENCY,
         created_at=order.created_at,
+        anticipo= Anticipo(
+                importe= importeP,
+                fecha= fechaP,
+                numeroComprobante= numeroComprobanteP,
+        )
     )
 
 
 def _summaries(
-    db: DbSession, firm_id: int, entries: list[OrderEntry]
-) -> list[PurchaseOrderSummary]:
+    db: DbSession, 
+    firm_id: int, 
+    entries: list[OrderEntry], 
+    importeP: Decimal | None = None,
+    fechaP: Date | None = None,
+    numeroComprobanteP:Decimal | None = None
+    )   -> list[PurchaseOrderSummary]:
     lines = PurchaseOrderLineRepository(db, firm_id=firm_id).lines(
         [entry.order.id for entry in entries]
     )
-    return [_summary(entry, lines.get(entry.order.id, [])) for entry in entries]
+    return [_summary(entry, lines.get(entry.order.id, []),importeP,fechaP,numeroComprobanteP) for entry in entries]
 
 
 def _history(db: DbSession, firm_id: int, order, receipts: list[ReceiptEntry]) -> list[OrderEvent]:
@@ -297,13 +315,16 @@ def list_project_orders(
     granted: FirmPermissions,
     db: DbSession,
     order_status: OrderStatus | None = None,
+    importeP: Decimal | None = None,
+    fechaP: Date | None = None,
+    numeroComprobanteP: Decimal | None = None,
 ) -> list[PurchaseOrderSummary]:
     """The work's orders, newest first, optionally of one status (?order_status=draft)."""
     project = _visible_project(db, membership, account, granted, project_id)
     entries = PurchaseOrderRepository(db, firm_id=membership.firm_id).for_project(
         project.id, order_status
     )
-    return _summaries(db, membership.firm_id, entries)
+    return _summaries(db, membership.firm_id, entries,importeP,fechaP,numeroComprobanteP)
 
 
 # --- under the firm -----------------------------------------------------------

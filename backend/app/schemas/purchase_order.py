@@ -21,6 +21,10 @@ class NamedRef(BaseModel):
     id: int
     name: str
 
+class Anticipo(BaseModel):
+    importe: Decimal
+    fecha: date 
+    numeroComprobante: Decimal
 
 class PurchaseOrderSummary(BaseModel):
     """One order of a listing: enough to recognise it and know what it is worth."""
@@ -36,6 +40,8 @@ class PurchaseOrderSummary(BaseModel):
     estimated_total: Decimal
     currency: str
     created_at: datetime
+    anticipo: Anticipo
+    total_ordenes: Decimal
 
 
 class PurchaseOrderLineOut(BaseModel):
@@ -104,6 +110,7 @@ class ReceiptOut(BaseModel):
     # loaded on an order that is not yet complete (ADR-011 section 3). Decided
     # here and not in the screen, so the rule lives in one place.
     can_cancel: bool
+
 
 
 class PurchaseOrderOut(PurchaseOrderSummary):

@@ -42,10 +42,15 @@ export function useProjectOrders(
   firmId: number,
   projectId: number,
   status?: OrderStatus,
+  anticipo:{
+    importeP?: number | undefined; 
+    fechaP?:string | undefined;
+    numeroComprobanteP?: number | undefined;
+  }={},
 ) {
   return useQuery({
-    queryKey: purchaseOrderKeys.project(firmId, projectId, status),
-    queryFn: () => fetchProjectOrders(firmId, projectId, status),
+    queryKey: [...purchaseOrderKeys.project(firmId, projectId, status),"list",anticipo],
+    queryFn: () => fetchProjectOrders(firmId, projectId, status,anticipo),
   });
 }
 

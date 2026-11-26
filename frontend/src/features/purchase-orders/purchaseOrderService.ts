@@ -41,10 +41,15 @@ export async function fetchProjectOrders(
   firmId: number,
   projectId: number,
   status?: OrderStatus,
+  anticipo:{
+    importeP?: number | undefined; 
+    fechaP?:string | undefined;
+    numeroComprobanteP?: number | undefined;
+  }={},
 ): Promise<PurchaseOrderSummary[]> {
   const { data } = await api.get<PurchaseOrderSummary[]>(
     projectOrdersUrl(firmId, projectId),
-    { params: status ? { order_status: status } : undefined },
+    { params: status ? { order_status: status } : undefined},
   );
   return data;
 }
