@@ -16,6 +16,7 @@ from app.models.loyalty import FirmPointsEntry
 from app.models.membership import FirmMember, PlatformMember
 from app.models.project import Project, ProjectMember
 from app.models.project_recipe import ProjectRecipe
+from app.models.extra_payment import ExtraPayment
 from app.models.project_task import ProjectTask, ProjectTaskDependency
 from app.models.purchase_order import (
     PurchaseOrder,
@@ -56,4 +57,5 @@ __all__ = [
     "Supplier",
     "SupplierPrice",
     "UnitOfMeasure",
+    "ExtraPayment"
 ]

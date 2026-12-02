@@ -7,6 +7,7 @@ import { ArchiveProjectModal } from "../features/projects/ArchiveProjectModal";
 import { ProjectFormModal } from "../features/projects/ProjectFormModal";
 import { useCurrentProject } from "../features/projects/projectContext";
 import { EMPTY, formatDate } from "../features/projects/projectFields";
+import { ExtraPaymentForm } from "../features/extra_payment/ExtraPaymentForm";
 
 /** HU-3's detail screen: the data of one work, and the two things that can be
  * done to it.
@@ -96,6 +97,7 @@ export function ProjectDetailPage() {
           }
         />
       )}
+      <ExtraPaymentForm projectId = {project.id} firmId = {firm.id}></ExtraPaymentForm>
     </Stack>
   );
 }

@@ -21,6 +21,7 @@ from app.api.routes import (
     takeoff,
     tasks,
     units_of_measure,
+    extra_payment,
 )
 
 api_router = APIRouter()
@@ -42,3 +43,4 @@ api_router.include_router(suppliers.router)
 api_router.include_router(takeoff.router)
 api_router.include_router(tasks.router)
 api_router.include_router(units_of_measure.router)
+api_router.include_router(extra_payment.router)
