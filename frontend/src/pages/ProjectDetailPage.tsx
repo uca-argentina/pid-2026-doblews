@@ -97,6 +97,7 @@ export function ProjectDetailPage() {
           }
         />
       )}
+      <Text size="xl">Registrar un gasto imprevisto</Text>
       <ExtraPaymentForm projectId = {project.id} firmId = {firm.id}></ExtraPaymentForm>
     </Stack>
   );
