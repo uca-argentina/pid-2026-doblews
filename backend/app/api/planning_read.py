@@ -141,3 +141,6 @@ def planning_out(
         total_cost=(sum((task.cost for task in tasks), start=unassigned) if sees_cost else None),
         currency=CURRENCY,
     )
+
+
+

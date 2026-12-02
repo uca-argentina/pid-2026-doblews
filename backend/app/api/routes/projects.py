@@ -15,10 +15,10 @@ from app.api.deps import (
     requires,
     requires_any,
 )
-from app.api.planning_read import planning_out
+from app.api.planning_read import  planning_out
 from app.models import Project
 from app.repositories.budget_version import BudgetVersionRepository
-from app.repositories.project import ProjectEntry, ProjectRepository
+from app.repositories.project import ProjectEntry, ProjectPaidRepository, ProjectRepository
 from app.schemas.project import (
     LatestVersionOut,
     ProjectClientOut,
@@ -221,6 +221,27 @@ def projects_overview(
             )
         )
     return overview
+
+
+@router.get(
+    "/paidList",
+    response_model=list[ProjectPaidOut],
+    dependencies=[Depends(requires("firm.view", "firm"))],
+)
+def projects_paid_list(
+    account: CurrentAccount,
+    membership: CurrentMembership,
+    granted: FirmPermissions,
+    db: DbSession,
+) -> list[ProjectPaidOut]:
+    paids = []
+    for entry in _projects(db, membership).list_entries(account.id, granted):
+        project = entry.project
+        paid = ProjectPaidRepository.paids_out(db, membership, project.id)
+        paids.append(
+           paid
+        )
+    return paids
 
 
 @router.post(

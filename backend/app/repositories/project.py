@@ -17,6 +17,7 @@ from sqlalchemy import Select
 from sqlalchemy.orm import aliased
 
 from app.models import Account, FirmMember, Project, ProjectMember
+from app.models.project import ProjectPaid
 from app.repositories.base import FirmScopedRepository
 from app.services.authz import VIEW_ALL
 
@@ -174,3 +175,14 @@ def _to_entry(row) -> ProjectEntry:
             else ProjectClient(account_id=client_account_id, name=client_name)
         ),
     )
+
+
+class ProjectPaidRepository(FirmScopedRepository[Project]):
+
+    model = ProjectPaid
+
+    def paids_out(self, project_id:int)-> ProjectPaid:
+        return self.db.scalar(
+            self.select()
+            .where(ProjectPaid.project_id == project_id)
+        ).first()
