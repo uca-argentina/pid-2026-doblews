@@ -21,6 +21,7 @@ from app.models import Account, FirmMember, Project, ProjectMember
 from app.repositories.base import FirmScopedRepository
 from app.services.authz import VIEW_ALL
 from app.models.project import GastoImprevisto
+from app.schemas.project import GastoImprevistoOut
 
 # VIEW_ALL is a firm-scope permission that changes which *project* rows a read
 # returns, which is exactly why the two levels of enforcement are separate.
@@ -134,6 +135,22 @@ class ProjectRepository(FirmScopedRepository[Project]):
             self._with_client(account_id, firm_permissions).order_by(Project.name, Project.id)
         ).all()
         return [_to_entry(row) for row in rows]
+
+    def list_gastos_imprevistos(self, project_id) -> list[GastoImprevistoOut]:
+        rows = self.db.execute(
+            self.select()
+            .joint(GastoImprevisto, Project.id == GastoImprevisto.project_id)
+            .where(Project.id == project_id)
+        )
+        gastos = []
+        for row in rows:
+            gastos.append(GastoImprevistoOut(
+                id=row.id,
+                descripcion=row.descripcion,
+                fecha=row.fecha,
+                importe=row.importe,
+            ))
+        return gastos
 
     def entry(
         self, project_id: int, account_id: int, firm_permissions: frozenset[str]
