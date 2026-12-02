@@ -3,6 +3,8 @@ import type {
   ProjectDetail,
   ProjectOut,
   ProjectOverviewOut,
+  ProjectPaidOut,
+  ProjectPaidWrite,
   ProjectSummary,
   ProjectWrite,
 } from "./types";
@@ -53,6 +55,18 @@ export async function createProject(
   payload: ProjectWrite,
 ): Promise<ProjectOut> {
   const { data } = await api.post<ProjectOut>(projectsUrl(firmId), payload);
+  return data;
+}
+
+
+export async function createPaid(
+  firmId: number,
+  projectId: number,
+  payload: ProjectPaidWrite,
+): Promise<ProjectPaidOut> {
+  const { data } = await api.post<ProjectPaidOut>(    
+    `${projectsUrl(firmId)}/${projectId}/paid`,
+    payload,);
   return data;
 }
 

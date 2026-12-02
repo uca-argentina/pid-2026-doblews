@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   archiveProject,
+  createPaid,
   createProject,
   fetchProject,
   fetchProjects,
   fetchProjectsOverview,
   updateProject,
 } from "./projectService";
-import type { ProjectWrite } from "./types";
+import type { ProjectPaidWrite, ProjectWrite } from "./types";
 
 /** Query keys for everything about one firm's works.
  *
@@ -66,6 +67,17 @@ export function useCreateProject(firmId: number) {
 
   return useMutation({
     mutationFn: (payload: ProjectWrite) => createProject(firmId, payload),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: projectKeys.all(firmId) }),
+  });
+}
+
+export function useCreatePaid(firmId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (variables: { projectId: number; payload: ProjectPaidWrite }) => 
+      createPaid(firmId, variables.projectId, variables.payload),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: projectKeys.all(firmId) }),
   });

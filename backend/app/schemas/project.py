@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, StringConstraints,Field
 
 from app.schemas.task import WorkProgressOut
 
@@ -12,8 +12,9 @@ from app.schemas.task import WorkProgressOut
 # field rather than a DataError surfacing as a 500.
 ProjectName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
 Address = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
+Description = Annotated[str, StringConstraints(strip_whitespace=True, max_length=50)]
 
-
+Quantity = Annotated[Decimal, Field(gt=0, max_digits=14, decimal_places=2)]
 class ProjectClientOut(BaseModel):
     """The client of a work, as the listing and the detail render them.
 
@@ -127,3 +128,17 @@ class ProjectOverviewOut(BaseModel):
     baseline_end_date: date | None
     progress: WorkProgressOut | None
     latest_version: LatestVersionOut | None
+
+ 
+class ProjectPaidWrite(BaseModel):
+    amount: Quantity
+    description:Description
+    paid_date:date 
+
+class ProjectPaidOut(BaseModel):
+    id:int
+    project_id: int
+    firm_id: int
+    amount: Quantity
+    description:Description
+    paid_date:date 

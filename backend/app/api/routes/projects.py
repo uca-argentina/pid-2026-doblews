@@ -25,11 +25,13 @@ from app.schemas.project import (
     ProjectDetail,
     ProjectOut,
     ProjectOverviewOut,
+    ProjectPaidOut,
+    ProjectPaidWrite,
     ProjectSummary,
     ProjectWrite,
 )
 from app.services.authz import VIEW_ALL, project_permissions
-from app.services.project import ProjectError, archive_project, create_project, update_project
+from app.services.project import ProjectError, archive_project, create_paid, create_project, update_project
 
 router = APIRouter(prefix="/firms/{firm_id}/projects", tags=["projects"])
 
@@ -254,6 +256,43 @@ def create(
     db.commit()
 
     return _to_out(_read_back(db, membership, account.id, granted, project.id))
+
+
+@router.post(
+    "/{project_id}/paid",
+    response_model=ProjectPaidOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(requires("project.create", "firm"))],
+)
+def create(
+    project_id: int,
+    payload: ProjectPaidWrite,
+    account: CurrentAccount,
+    membership: CurrentMembership,
+    granted: FirmPermissions,
+    db: DbSession,
+) -> ProjectPaidOut:
+    
+    with _project_rules():
+        projectPaid = create_paid(
+            db,
+            membership.firm_id,
+            project_id= project_id,
+            created_by=account.id,
+            amount= payload.amount,
+            description=payload.description,
+            paid_date= payload.paid_date,
+        )
+    db.commit()
+
+    return ProjectPaidOut(
+        id= projectPaid.id,
+        project_id=project_id,
+        firm_id=project_id,
+        amount=projectPaid.amount,
+        description=projectPaid.description,
+        paid_date=projectPaid.paid_date, 
+    )
 
 
 @router.get(

@@ -11,11 +11,14 @@ architect has created a work they cannot see.
 """
 
 from datetime import date
+from decimal import Decimal
+import decimal
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import FirmMember, Project, ProjectMember, Role
+from app.models.project import ProjectPaid
 from app.services.tasks import unassign_open_tasks
 
 # Project role codes, compared as literals for the same reason the partial
@@ -41,6 +44,8 @@ FIRM_CLIENT_CANNOT_LEAD = (
     "Un cliente del estudio no puede ser responsable de una obra. "
     "Pedile a un arquitecto que la cree."
 )
+ONLY_LEAD="Solo un responsable de la obra puede modificar un gasto"
+AMOUNT_NOT_POSITIVE="Eonto del gasto no puede ser negativo o cero."
 
 
 class ProjectError(Exception):
@@ -219,6 +224,38 @@ def create_project(
 
     db.flush()
     return project
+
+
+def create_paid(
+    db: Session,
+    firm_id: int,
+    project_id:int,
+    *,
+    created_by:int,
+    amount: decimal,
+    description: str,
+    paid_date: date,
+) -> ProjectPaid:
+
+
+    if firm_role_code(db, firm_id, created_by) == LEAD:
+        raise ProjectError(ONLY_LEAD)
+
+    if amount <=0:
+        raise ProjectError(AMOUNT_NOT_POSITIVE)
+
+    projectPaid = ProjectPaid(
+        firm_id=firm_id,
+        project_id=project_id,
+        amount=amount,
+        description=description,
+        paid_date=paid_date,
+    )
+    db.add(projectPaid)
+    db.flush()  
+
+
+    return projectPaid
 
 
 def update_project(

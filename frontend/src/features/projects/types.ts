@@ -92,3 +92,21 @@ export interface ProjectOverviewOut {
   /** null with no saved budget, or for whoever may not read the versions. */
   latest_version: LatestVersionOut | null;
 }
+
+
+export interface ProjectPaidWrite{
+    amount: number
+    description:string
+    paid_date:string 
+
+}
+
+
+export interface ProjectPaidOut{
+    id:number
+    project_id: number
+    firm_id: number
+    amount: number
+    description:string
+    paid_date:string 
+}

@@ -5,6 +5,7 @@ by it; project_member is where composite keys make cross-firm membership impossi
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     BigInteger,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Identity,
     Index,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -130,3 +132,26 @@ class ProjectMember(Base):
     role_code: Mapped[str] = mapped_column(String(40))
 
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+
+
+class ProjectPaid(Base):
+
+    __tablename__ = "project_paid"
+    __table_args__ = (
+        CheckConstraint("amount > 0", name="amount_not_negative"),
+        ForeignKeyConstraint(
+            ["project_id", "firm_id"],
+            ["project.id", "project.firm_id"],
+        ),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    project_id: Mapped[int] = mapped_column(BigInteger)
+    firm_id: Mapped[int] = mapped_column(BigInteger)
+
+    amount: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    description:Mapped[str] = mapped_column(Text)
+    paid_date:Mapped[date] = mapped_column(Date)
+
+
