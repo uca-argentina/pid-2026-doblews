@@ -1,5 +1,7 @@
 import { api } from "../../lib/api";
 import type {
+  GastoImprevistoIn,
+  GastoImprevistoOut,
   ProjectDetail,
   ProjectOut,
   ProjectOverviewOut,
@@ -53,6 +55,18 @@ export async function createProject(
   payload: ProjectWrite,
 ): Promise<ProjectOut> {
   const { data } = await api.post<ProjectOut>(projectsUrl(firmId), payload);
+  return data;
+}
+
+export async function createGastoImprevisto(
+  firmId: number,
+  projectId: number,
+  payload: GastoImprevistoIn,
+): Promise<GastoImprevistoOut> {
+  const { data } = await api.post<GastoImprevistoOut>(
+    `${projectsUrl(firmId)}/${projectId}/gasto-imprevisto`, 
+    payload
+  );
   return data;
 }
 

@@ -20,6 +20,8 @@ from app.models import Project
 from app.repositories.budget_version import BudgetVersionRepository
 from app.repositories.project import ProjectEntry, ProjectRepository
 from app.schemas.project import (
+    GastoImprevistoIn,
+    GastoImprevistoOut,
     LatestVersionOut,
     ProjectClientOut,
     ProjectDetail,
@@ -29,7 +31,7 @@ from app.schemas.project import (
     ProjectWrite,
 )
 from app.services.authz import VIEW_ALL, project_permissions
-from app.services.project import ProjectError, archive_project, create_project, update_project
+from app.services.project import ProjectError, archive_project, create_gasto, create_project, update_project
 
 router = APIRouter(prefix="/firms/{firm_id}/projects", tags=["projects"])
 
@@ -353,3 +355,34 @@ def archive(
     project = _load(db, membership, account.id, granted, project_id)
     archive_project(db, project)
     db.commit()
+
+@router.post(
+    "/{project_id}/gasto-imprevisto",
+    response_model=GastoImprevistoOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(requires("project.create", "firm"))],
+)
+def create_gasto_imprevisto(
+    project_id: int,
+    membership: CurrentMembership,
+    payload: GastoImprevistoIn,
+    db: DbSession,
+) -> GastoImprevistoOut:
+
+    with _project_rules():
+        gasto_imprevisto = create_gasto(
+            db=db,
+            firm_id=membership.firm_id,
+            project_id=project_id,
+            descripcion=payload.descripcion,
+            fecha=payload.fecha,
+            importe=payload.importe,
+        )
+    db.commit()
+
+    return GastoImprevistoOut(
+        id=gasto_imprevisto.id,
+        descripcion=gasto_imprevisto.descripcion,
+        fecha=gasto_imprevisto.fecha,
+        importe=gasto_imprevisto.importe,
+    )

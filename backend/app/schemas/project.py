@@ -127,3 +127,15 @@ class ProjectOverviewOut(BaseModel):
     baseline_end_date: date | None
     progress: WorkProgressOut | None
     latest_version: LatestVersionOut | None
+
+
+class GastoImprevistoIn(BaseModel):
+    descripcion: str
+    fecha: date
+    importe: Decimal
+    
+class GastoImprevistoOut(BaseModel):
+    id: int
+    descripcion: str
+    fecha: date
+    importe: Decimal

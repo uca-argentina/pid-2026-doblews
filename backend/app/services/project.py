@@ -11,12 +11,14 @@ architect has created a work they cannot see.
 """
 
 from datetime import date
+from decimal import Decimal
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.models import FirmMember, Project, ProjectMember, Role
 from app.services.tasks import unassign_open_tasks
+from app.models.project import GastoImprevisto
 
 # Project role codes, compared as literals for the same reason the partial
 # indexes on project_member do: role_code is the one column a rule can name
@@ -267,3 +269,27 @@ def archive_project(db: Session, project: Project) -> Project:
     project.is_active = False
     db.flush()
     return project
+
+
+def create_gasto(
+    db: Session,
+    firm_id: int,
+    project_id: int,
+    descripcion: str,
+    fecha: date,
+    importe: Decimal
+) -> GastoImprevisto:
+
+    #validar
+
+    gasto_imprevisto = GastoImprevisto(
+        firm_id=firm_id,
+        project_id=project_id,
+        descripcion=descripcion,
+        fecha=fecha,
+        importe=importe,
+    )
+    db.add(gasto_imprevisto)
+    db.flush() 
+
+    return gasto_imprevisto

@@ -14,7 +14,7 @@ from app.models.catalog import Recipe, RecipeResource, Resource
 from app.models.firm import Firm
 from app.models.loyalty import FirmPointsEntry
 from app.models.membership import FirmMember, PlatformMember
-from app.models.project import Project, ProjectMember
+from app.models.project import Project, ProjectMember, GastoImprevisto
 from app.models.project_recipe import ProjectRecipe
 from app.models.project_task import ProjectTask, ProjectTaskDependency
 from app.models.purchase_order import (
@@ -37,6 +37,7 @@ __all__ = [
     "Firm",
     "FirmPointsEntry",
     "FirmMember",
+    "GastoImprevisto",
     "Permission",
     "PlatformMember",
     "Project",

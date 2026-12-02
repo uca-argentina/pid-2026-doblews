@@ -92,3 +92,16 @@ export interface ProjectOverviewOut {
   /** null with no saved budget, or for whoever may not read the versions. */
   latest_version: LatestVersionOut | null;
 }
+
+export interface GastoImprevistoIn{
+  descripcion: string;
+  fecha: string;
+  importe: number;
+}
+
+export interface GastoImprevistoOut{
+  id: number;
+  descripcion: string;
+  fecha: string;
+  importe: string;
+}

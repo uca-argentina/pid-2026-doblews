@@ -7,6 +7,7 @@ import { ArchiveProjectModal } from "../features/projects/ArchiveProjectModal";
 import { ProjectFormModal } from "../features/projects/ProjectFormModal";
 import { useCurrentProject } from "../features/projects/projectContext";
 import { EMPTY, formatDate } from "../features/projects/projectFields";
+import { ProjectGastoModal } from "../features/projects/ProjectGastoModal";
 
 /** HU-3's detail screen: the data of one work, and the two things that can be
  * done to it.
@@ -28,6 +29,7 @@ export function ProjectDetailPage() {
   const { project, can } = useCurrentProject();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [incidente, setIncidente] = useState(false);
   const [archiving, setArchiving] = useState(false);
 
   const canEdit = can("project.edit");
@@ -44,6 +46,11 @@ export function ProjectDetailPage() {
               {canEdit && (
                 <Button variant="default" onClick={() => setEditing(true)}>
                   Editar
+                </Button>
+              )}
+              {canEdit && (
+                <Button variant="default" onClick={() => setIncidente(true)}>
+                  Registrar Incidente
                 </Button>
               )}
               {canArchive && (
@@ -84,6 +91,12 @@ export function ProjectDetailPage() {
           opened={editing}
           project={project}
           onClose={() => setEditing(false)}
+        />
+      )}
+      {canEdit && (
+        <ProjectGastoModal
+          opened={incidente}
+          onClose={() => setIncidente(false)}
         />
       )}
       {canArchive && (
