@@ -33,6 +33,7 @@ export interface ProjectSummary {
 /** A work in full. What a write answers with. */
 export interface ProjectOut extends ProjectSummary {
   description: string | null;
+  gasto_imprevisto: string;
 }
 
 /** What GET /firms/{firmId}/projects/{projectId} returns: the work plus what

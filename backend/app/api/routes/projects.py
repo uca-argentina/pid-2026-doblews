@@ -68,7 +68,7 @@ def _to_summary(entry: ProjectEntry) -> ProjectSummary:
     )
 
 
-def _to_out(entry: ProjectEntry) -> ProjectOut:
+def _to_out(entry: ProjectEntry, gastos_totales) -> ProjectOut:
     return ProjectOut(
         id=entry.project.id,
         name=entry.project.name,
@@ -76,6 +76,7 @@ def _to_out(entry: ProjectEntry) -> ProjectOut:
         estimated_start_date=entry.project.estimated_start_date,
         client=_client_out(entry),
         description=entry.project.description,
+        gasto_imprevisto=gastos_totales,
     )
 
 
@@ -290,10 +291,12 @@ def read_project(
     actions it would be refused.
     """
     entry = _projects(db, membership).entry(project_id, account.id, granted)
+    gastos_totales = _projects(db, membership).gastos_imprevistos_totales(project_id)
+
     if entry is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=PROJECT_NOT_FOUND)
 
-    return ProjectDetail(**_to_out(entry).model_dump(), permissions=sorted(on_project))
+    return ProjectDetail(**_to_out(entry, gastos_totales).model_dump(), permissions=sorted(on_project))
 
 
 @router.put(

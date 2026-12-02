@@ -44,6 +44,7 @@ class ProjectOut(ProjectSummary):
     """One work in full. What a write answers with."""
 
     description: str | None
+    gasto_imprevisto: Decimal
 
 
 class ProjectDetail(ProjectOut):

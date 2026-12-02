@@ -12,13 +12,15 @@ and belongs here rather than in a second query per listed project.
 """
 
 from dataclasses import dataclass
+from decimal import Decimal
 
-from sqlalchemy import Select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import aliased
 
 from app.models import Account, FirmMember, Project, ProjectMember
 from app.repositories.base import FirmScopedRepository
 from app.services.authz import VIEW_ALL
+from app.models.project import GastoImprevisto
 
 # VIEW_ALL is a firm-scope permission that changes which *project* rows a read
 # returns, which is exactly why the two levels of enforcement are separate.
@@ -162,6 +164,15 @@ class ProjectRepository(FirmScopedRepository[Project]):
         return self.db.scalars(
             self._visible(account_id, firm_permissions).where(Project.id == project_id)
         ).first()
+
+    def gastos_imprevistos_totales(self, project_id: int) -> Decimal:
+        return self.db.scalar(
+            select(func.coalesce(func.sum(GastoImprevisto.importe),0))
+            .where(
+                Project.id == project_id,
+                Project.is_active,   
+            )
+        )
 
 
 def _to_entry(row) -> ProjectEntry:

@@ -81,6 +81,11 @@ export function ProjectDetailPage() {
               {project.description ?? EMPTY}
             </Text>
           </Field>
+          <Field label="Gastos Imprevistos">
+            <Text style={{ whiteSpace: "pre-wrap" }}>
+              {project.gasto_imprevisto ?? EMPTY}
+            </Text>
+          </Field>
         </Stack>
       </Card>
 
