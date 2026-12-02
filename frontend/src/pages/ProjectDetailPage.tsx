@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Group, Stack, Text } from "@mantine/core";
+import { Alert, Button, Card, Group, NumberInput, Stack, Text, TextInput } from "@mantine/core";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { useCurrentFirm } from "../features/firms/firmContext";
@@ -7,6 +7,10 @@ import { ArchiveProjectModal } from "../features/projects/ArchiveProjectModal";
 import { ProjectFormModal } from "../features/projects/ProjectFormModal";
 import { useCurrentProject } from "../features/projects/projectContext";
 import { EMPTY, formatDate } from "../features/projects/projectFields";
+import { useCreatePaid } from "../features/projects/useProjects";
+import { apiErrorMessage } from "../lib/apiError";
+import dayjs from "dayjs";
+import { DateInput } from "@mantine/dates";
 
 /** HU-3's detail screen: the data of one work, and the two things that can be
  * done to it.
@@ -80,11 +84,15 @@ export function ProjectDetailPage() {
       {/* Rendered only for those who may use them: a modal nobody can open is
           state for nothing. */}
       {canEdit && (
-        <ProjectFormModal
-          opened={editing}
-          project={project}
-          onClose={() => setEditing(false)}
-        />
+        <>
+          <ProjectFormModal
+            opened={editing}
+            project={project}
+            onClose={() => setEditing(false)}
+          />
+          <PaidSection projectId={project.id} firmId={firm.id}/>
+        </>
+        
       )}
       {canArchive && (
         <ArchiveProjectModal
@@ -116,3 +124,52 @@ function Field({
     </div>
   );
 }
+
+
+function PaidSection({projectId,firmId}:{projectId:number,firmId:number}){
+  const createPaid = useCreatePaid(firmId)
+  const [description, setDescription] = useState("");
+  const [paidDate, setPaidDate] = useState<string | null>(null);
+  const [amount, setAmount] = useState<number | string>("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSave(){
+    setError(null);
+    if (!description.trim() || !paidDate || !amount) {
+      setError("Completá descripción, fecha y monto.");
+      return;
+    }
+    if (Number(amount) < 0) {
+      setError("El monto debe ser superior a cero ");
+      return;
+    }
+    try {
+      await createPaid.mutateAsync({
+        projectId,
+        payload: {
+          paid_date: dayjs(paidDate).format("YYYY-MM-DD"),
+          description: description.trim(),
+          amount: Number(amount),
+        },
+      });
+      setDescription("");
+      setPaidDate(null);
+      setAmount("");
+    } catch (e) {
+        setError(apiErrorMessage(e, "No pudimos guardar el gasto."));
+    }
+
+  }
+  return (
+    <Stack>
+      {error && <Alert color="red">{error}</Alert>}
+      <TextInput label="Descripción" value={description}
+        onChange={(e) => setDescription(e.currentTarget.value)} />
+      <DateInput label="Fecha" value={paidDate} onChange={setPaidDate} />
+      <NumberInput label="Monto" value={Number(amount)} onChange={setAmount}/>
+      <Button onClick={handleSave} loading={createPaid.isPending}>Guardar</Button>
+    </Stack>
+  );
+
+}
+
