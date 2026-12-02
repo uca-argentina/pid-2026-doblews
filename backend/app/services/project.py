@@ -280,7 +280,11 @@ def create_gasto(
     importe: Decimal
 ) -> GastoImprevisto:
 
-    #validar
+    if descripcion == "":
+        raise ProjectError("Descripcion vaica")
+
+    if importe <= 0:
+        raise ProjectError("Importe negativo")
 
     gasto_imprevisto = GastoImprevisto(
         firm_id=firm_id,
